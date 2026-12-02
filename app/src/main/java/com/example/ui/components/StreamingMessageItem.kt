@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -36,23 +37,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.R
 import com.example.model.ComposerMode
-import com.example.ui.theme.AiBubbleBg
-import com.example.ui.theme.BorderLight
+import com.example.ui.theme.NeonBlue
 import com.example.ui.theme.NeonPink
-import com.example.ui.theme.TextPrimary
+import com.example.ui.theme.NeonPurple
+import com.example.ui.theme.NeonTheme
 
 @Composable
 fun StreamingMessageItem(
     streamingChunk: String,
     composerMode: ComposerMode,
+    isGeneratingImage: Boolean = composerMode == ComposerMode.IMAGE_GEN,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
     retryStatus: String? = null
@@ -80,28 +81,29 @@ fun StreamingMessageItem(
             modifier = Modifier
                 .size(34.dp)
                 .clip(CircleShape)
-                .background(Color(0xFFFFF1F4))
-                .border(1.dp, Color(0xFFFFCCD6), CircleShape),
+                .background(Brush.linearGradient(listOf(NeonBlue, NeonPurple))),
             contentAlignment = Alignment.Center
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.ic_neon_chat_logo),
+            Icon(
+                imageVector = Icons.Default.AutoAwesome,
                 contentDescription = "Neon AI",
-                modifier = Modifier.size(24.dp)
+                tint = Color.White,
+                modifier = Modifier.size(18.dp)
             )
         }
 
         Spacer(modifier = Modifier.width(10.dp))
 
+        val palette = NeonTheme.palette
         Column(modifier = Modifier.widthIn(max = 320.dp)) {
             Surface(
                 shape = RoundedCornerShape(topStart = 4.dp, topEnd = 20.dp, bottomEnd = 20.dp, bottomStart = 20.dp),
-                color = AiBubbleBg,
+                color = palette.aiBubbleBg,
                 shadowElevation = 1.dp,
-                border = androidx.compose.foundation.BorderStroke(1.dp, BorderLight)
+                border = androidx.compose.foundation.BorderStroke(1.dp, palette.aiBubbleBorder)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
-                    if (composerMode == ComposerMode.IMAGE_GEN) {
+                    if (isGeneratingImage || composerMode == ComposerMode.IMAGE_GEN) {
                         // Image generation loading state
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -118,12 +120,12 @@ fun StreamingMessageItem(
                             Text(
                                 text = "Synthesizing image with Gemini Nano Banana...",
                                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                                color = TextPrimary
+                                color = palette.textPrimary
                             )
                             Text(
                                 text = retryStatus ?: "High-fidelity generation may take 30-60 seconds",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = palette.textSecondary
                             )
                         }
                     } else {
@@ -139,7 +141,7 @@ fun StreamingMessageItem(
                                 Text(
                                     text = retryStatus ?: "Neon AI is thinking...",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = palette.textSecondary
                                 )
                             }
                         } else {
@@ -147,7 +149,7 @@ fun StreamingMessageItem(
                                 Text(
                                     text = streamingChunk,
                                     style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
-                                    color = TextPrimary
+                                    color = palette.textPrimary
                                 )
                                 Text(
                                     text = "▌",

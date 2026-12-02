@@ -4,6 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.firebase.configureAppCheck
 import com.example.ui.screens.ChatScreen
@@ -19,10 +21,11 @@ class MainActivity : ComponentActivity() {
 
         enableEdgeToEdge()
 
-        // STEP 2: Initialize UI
+        // STEP 2: Initialize UI with persistent global AppThemeMode (Light / White / Black)
         setContent {
-            NeonChatTheme {
-                val viewModel: ChatViewModel = viewModel()
+            val viewModel: ChatViewModel = viewModel()
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            NeonChatTheme(themeMode = uiState.appThemeMode) {
                 ChatScreen(viewModel = viewModel)
             }
         }

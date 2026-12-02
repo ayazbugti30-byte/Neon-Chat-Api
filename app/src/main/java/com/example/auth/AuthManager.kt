@@ -8,6 +8,7 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.GetCredentialResponse
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
+import com.example.R
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -15,6 +16,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.auth.auth
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +42,10 @@ class AuthManager(private val context: Context) {
     val authState: StateFlow<AuthState> = _authState.asStateFlow()
 
     init {
+        val current = auth.currentUser
+        if (current != null) {
+            _authState.value = AuthState.Authenticated(current)
+        }
         auth.addAuthStateListener { firebaseAuth ->
             val user = firebaseAuth.currentUser
             if (user != null) {
@@ -51,16 +57,14 @@ class AuthManager(private val context: Context) {
     }
 
     private fun getWebClientId(): String {
-        val resId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
-        return if (resId != 0) {
-            context.getString(resId)
-        } else {
-            // Fallback from google-services.json
-            "718976882004-m4d4hp2o2te9t73d057ai48k3o1vased.apps.googleusercontent.com"
-        }
+        return context.getString(R.string.default_web_client_id)
     }
 
     suspend fun attemptAutoSignIn(): Boolean {
+        if (auth.currentUser != null) {
+            _authState.value = AuthState.Authenticated(auth.currentUser!!)
+            return true
+        }
         return try {
             val webClientId = getWebClientId()
             val googleIdOption = GetGoogleIdOption.Builder()
@@ -145,6 +149,24 @@ class AuthManager(private val context: Context) {
             }
             auth.signOut()
             _authState.value = AuthState.Guest
+        }
+    }
+
+    suspend fun updateAuthProfile(displayName: String, photoUrl: String?) {
+        val user = auth.currentUser ?: return
+        runCatching {
+            val builder = UserProfileChangeRequest.Builder()
+                .setDisplayName(displayName)
+            if (!photoUrl.isNullOrBlank()) {
+                builder.setPhotoUri(android.net.Uri.parse(photoUrl))
+            }
+            user.updateProfile(builder.build()).await()
+            user.reload().await()
+            auth.currentUser?.let { refreshed ->
+                _authState.value = AuthState.Authenticated(refreshed)
+            }
+        }.onFailure { e ->
+            Log.w(TAG, "Failed to mirror profile changes to FirebaseAuth user", e)
         }
     }
 

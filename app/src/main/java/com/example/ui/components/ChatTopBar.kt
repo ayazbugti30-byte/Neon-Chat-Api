@@ -1,130 +1,93 @@
 package com.example.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.WifiOff
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.example.R
 import com.example.model.Conversation
-import com.example.ui.theme.NeonCyan
-import com.example.ui.theme.NeonPink
+import com.example.model.UserProfile
+import com.example.ui.theme.NeonBlue
+import com.example.ui.theme.NeonIndigo
+import com.example.ui.theme.NeonPurple
+import com.example.ui.theme.NeonTheme
 import com.example.ui.theme.SuccessGreen
+import com.example.ui.theme.VipGold
 import com.google.firebase.auth.FirebaseUser
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatTopBar(
     activeConversation: Conversation?,
     isOnline: Boolean,
-    searchGroundingEnabled: Boolean,
     currentUser: FirebaseUser?,
+    userProfile: UserProfile? = null,
+    isGuest: Boolean,
     onOpenDrawer: () -> Unit,
-    onNewChat: () -> Unit,
-    onToggleGrounding: () -> Unit,
+    onVipClick: () -> Unit,
     onAccountClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 2.dp
+    val palette = NeonTheme.palette
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
     ) {
-        Column {
-            TopAppBar(
-                title = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.clickable { onOpenDrawer() }
-                    ) {
-                        // Neon Chat custom logo
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xFFFFF1F4))
-                                .border(1.dp, Color(0xFFFFCCD6), CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.ic_neon_chat_logo),
-                                contentDescription = "Neon Chat Logo",
-                                modifier = Modifier.size(26.dp)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(10.dp))
-
-                        Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = "Neon Chat",
-                                    style = MaterialTheme.typography.titleMedium.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        letterSpacing = 0.2.sp
-                                    ),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                // Online dot
-                                Box(
-                                    modifier = Modifier
-                                        .size(7.dp)
-                                        .clip(CircleShape)
-                                        .background(if (isOnline) SuccessGreen else Color.Gray)
-                                )
-                            }
-                            Text(
-                                text = activeConversation?.title ?: "New Conversation",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                },
-                navigationIcon = {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            // Left: Circular Hamburger Menu + Neon Chat Title & Subtitle
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = palette.surfaceElevated,
+                    shadowElevation = 4.dp,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, palette.border),
+                    modifier = Modifier.size(44.dp)
+                ) {
                     IconButton(
                         onClick = onOpenDrawer,
                         modifier = Modifier.testTag("drawer_menu_button")
@@ -132,109 +95,159 @@ fun ChatTopBar(
                         Icon(
                             imageVector = Icons.Default.Menu,
                             contentDescription = "Open Chat History",
-                            tint = MaterialTheme.colorScheme.onSurface
+                            tint = palette.hamburgerTint,
+                            modifier = Modifier.size(22.dp)
                         )
                     }
-                },
-                actions = {
-                    // Google Search Grounding toggle chip
-                    FilterChip(
-                        selected = searchGroundingEnabled,
-                        onClick = onToggleGrounding,
-                        label = {
-                            Text(
-                                text = "Web",
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                        },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Default.Language,
-                                contentDescription = "Web Search Grounding",
-                                modifier = Modifier.size(14.dp)
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = NeonCyan.copy(alpha = 0.15f),
-                            selectedLabelColor = NeonCyan,
-                            selectedLeadingIconColor = NeonCyan
-                        ),
-                        modifier = Modifier
-                            .padding(end = 4.dp)
-                            .testTag("search_grounding_toggle")
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Column(
+                    modifier = Modifier
+                        .clickable { onOpenDrawer() }
+                        .padding(vertical = 2.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "Neon Chat",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = (-0.2).sp
+                            ),
+                            color = palette.textPrimary,
+                            maxLines = 1
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(9.dp)
+                                .clip(CircleShape)
+                                .background(if (isOnline) SuccessGreen else Color(0xFF94A3B8))
+                        )
+                    }
+                    val subtitleText = activeConversation?.title
+                        ?.takeIf { it.isNotBlank() && it != "New Conversation" }
+                        ?: "Ask • Create • Explore"
+                    Text(
+                        text = subtitleText,
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                        color = palette.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
+                }
+            }
 
-                    // New Chat icon
-                    IconButton(
-                        onClick = onNewChat,
-                        modifier = Modifier.testTag("new_chat_button")
-                    ) {
+            Spacer(modifier = Modifier.width(8.dp))
+
+            // Right: VIP Gradient Pill + Circular Profile Avatar
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .height(38.dp)
+                        .shadow(elevation = 6.dp, shape = RoundedCornerShape(50))
+                        .clip(RoundedCornerShape(50))
+                        .background(
+                            Brush.horizontalGradient(
+                                colors = listOf(NeonPurple, NeonIndigo, NeonBlue)
+                            )
+                        )
+                        .clickable(onClick = onVipClick)
+                        .padding(horizontal = 14.dp)
+                        .testTag("vip_button"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = "Start New Conversation",
-                            tint = NeonPink
+                            imageVector = Icons.Default.WorkspacePremium,
+                            contentDescription = "Neon Chat Features",
+                            tint = VipGold,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(
+                            text = "VIP",
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 13.sp,
+                                letterSpacing = 0.5.sp
+                            ),
+                            color = Color.White
                         )
                     }
+                }
 
-                    // Account / Profile button
+                // Circular Profile Avatar
+                Surface(
+                    shape = CircleShape,
+                    color = palette.surfaceElevated,
+                    shadowElevation = 4.dp,
+                    border = androidx.compose.foundation.BorderStroke(
+                        width = 1.5.dp,
+                        color = if (currentUser != null && !isGuest) NeonPurple.copy(alpha = 0.55f) else palette.border
+                    ),
+                    modifier = Modifier.size(44.dp)
+                ) {
                     IconButton(
                         onClick = onAccountClick,
                         modifier = Modifier.testTag("account_profile_button")
                     ) {
-                        if (currentUser?.photoUrl != null) {
+                        val avatarUrl = if (currentUser != null && !isGuest) {
+                            userProfile?.photoUrl?.takeIf { it.isNotBlank() } ?: currentUser.photoUrl?.toString()
+                        } else {
+                            null
+                        }
+                        if (!avatarUrl.isNullOrBlank()) {
                             AsyncImage(
-                                model = currentUser.photoUrl,
-                                contentDescription = "Profile Photo",
+                                model = avatarUrl,
+                                contentDescription = "User Profile Photo",
+                                contentScale = ContentScale.Crop,
                                 modifier = Modifier
-                                    .size(28.dp)
+                                    .size(40.dp)
                                     .clip(CircleShape)
-                                    .border(1.dp, NeonPink, CircleShape)
                             )
                         } else {
-                            Box(
-                                modifier = Modifier
-                                    .size(28.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.surfaceVariant),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Person,
-                                    contentDescription = "User Account",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.Default.Person,
+                                contentDescription = "User Profile",
+                                tint = if (currentUser != null && !isGuest) NeonPurple else palette.avatarFallbackTint,
+                                modifier = Modifier.size(22.dp)
+                            )
                         }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
-            )
-
-            // Offline connectivity banner
-            AnimatedVisibility(visible = !isOnline) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color(0xFFFEF2F2))
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.WifiOff,
-                        contentDescription = "Offline",
-                        tint = Color(0xFFDC2626),
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "No internet connection. Messages will send once reconnected.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFDC2626)
-                    )
                 }
+            }
+        }
+
+        // Offline connectivity banner
+        AnimatedVisibility(visible = !isOnline) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(palette.errorSurface)
+                    .border(1.dp, palette.errorBorder, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.WifiOff,
+                    contentDescription = "Offline",
+                    tint = palette.errorContent,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Offline mode — messages will send once connected.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.errorContent
+                )
             }
         }
     }

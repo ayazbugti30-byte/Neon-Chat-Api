@@ -103,6 +103,18 @@ test("Authenticated owner: can create user profile, conversation, and messages",
       createdAt: now,
     })
   );
+
+  // 5. Music generation message create
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).collection("conversations").doc("conv_1").collection("messages").doc("msg_3").set({
+      conversationId: "conv_1",
+      sender: "model",
+      text: "Generated music: Synthwave neon beat",
+      messageType: "music_generation",
+      imageUrl: "file:///data/user/0/music.wav",
+      createdAt: now,
+    })
+  );
 });
 
 test("Authenticated user: cannot access another user's conversations or messages", async () => {
@@ -158,3 +170,129 @@ test("Partial update: conversation title update succeeds, immutable field change
     })
   );
 });
+
+test("Voice preferences: owner can save/update valid voice; cross-user and invalid voice fail", async () => {
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+  const now = new Date(Date.now() - 5000);
+
+  // Create valid voice preference for Alice
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).collection("preferences").doc("voice").set({
+      userId: ALICE_UID,
+      selectedVoiceId: "deep_male_voice",
+      autoSpeakResponses: true,
+      voiceIdentityConsent: false,
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+
+  // Update voice preference for Alice
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).collection("preferences").doc("voice").update({
+      selectedVoiceId: "casual_voice",
+      updatedAt: new Date(Date.now() - 1000),
+    })
+  );
+
+  // Bob cannot read or overwrite Alice's voice preference
+  await assertFails(
+    bobDb.collection("users").doc(ALICE_UID).collection("preferences").doc("voice").get()
+  );
+  await assertFails(
+    bobDb.collection("users").doc(ALICE_UID).collection("preferences").doc("voice").update({
+      selectedVoiceId: "male_voice",
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+
+  // Invalid voice ID rejected
+  await assertFails(
+    aliceDb.collection("users").doc(ALICE_UID).collection("preferences").doc("voice").update({
+      selectedVoiceId: "robot_voice_invalid",
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+});
+
+test("Profile editing and Theme Color preferences: owner CRUD succeeds; cross-user and invalid colors fail", async () => {
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+  const unauthDb = testEnv.unauthenticatedContext().firestore();
+  const now = new Date(Date.now() - 5000);
+
+  // Create & update Alice's profile with Firebase Storage photo URL
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).set({
+      userId: ALICE_UID,
+      displayName: "Alice Neon",
+      email: "alice@example.com",
+      photoUrl: "https://firebasestorage.googleapis.com/v0/b/bucket/o/avatar.jpg",
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).update({
+      displayName: "Alice Updated",
+      photoUrl: "https://firebasestorage.googleapis.com/v0/b/bucket/o/avatar2.jpg",
+      updatedAt: new Date(Date.now() - 1000),
+    })
+  );
+  // Bob cannot overwrite Alice's profile
+  await assertFails(
+    bobDb.collection("users").doc(ALICE_UID).update({
+      displayName: "Hijacked",
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+
+  // Create theme preference for Alice
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).collection("preferences").doc("theme").set({
+      userId: ALICE_UID,
+      sendButtonColor: "blue",
+      plusButtonColor: "purple",
+      googleSignInButtonColor: "green",
+      signOutButtonColor: "black",
+      playAudioButtonColor: "pink",
+      mainActionButtonsColor: "white",
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+
+  // Partial update on theme preference succeeds
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).collection("preferences").doc("theme").update({
+      sendButtonColor: "pink",
+      signOutButtonColor: "blue",
+      updatedAt: new Date(Date.now() - 1000),
+    })
+  );
+
+  // Unauthenticated or Bob access fails
+  await assertFails(
+    unauthDb.collection("users").doc(ALICE_UID).collection("preferences").doc("theme").get()
+  );
+  await assertFails(
+    bobDb.collection("users").doc(ALICE_UID).collection("preferences").doc("theme").get()
+  );
+  await assertFails(
+    bobDb.collection("users").doc(ALICE_UID).collection("preferences").doc("theme").update({
+      sendButtonColor: "green",
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+
+  // Invalid color choice rejected
+  await assertFails(
+    aliceDb.collection("users").doc(ALICE_UID).collection("preferences").doc("theme").update({
+      sendButtonColor: "orange",
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+});
+
+

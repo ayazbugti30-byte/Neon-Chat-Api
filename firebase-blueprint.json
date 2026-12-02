@@ -34,6 +34,110 @@
       },
       "required": ["userId", "createdAt", "updatedAt"]
     },
+    "VoicePreference": {
+      "title": "VoicePreference",
+      "description": "Per-user permanent AI voice and speech conversation preference",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth user ID"
+        },
+        "selectedVoiceId": {
+          "type": "string",
+          "enum": [
+            "male_voice",
+            "female_voice",
+            "deep_male_voice",
+            "soft_female_voice",
+            "professional_voice",
+            "casual_voice"
+          ],
+          "description": "Selected AI voice identifier"
+        },
+        "autoSpeakResponses": {
+          "type": "boolean",
+          "description": "Automatically speak AI responses aloud"
+        },
+        "voiceIdentityConsent": {
+          "type": "boolean",
+          "description": "Explicit opt-in consent for optional voice identity personalization"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Preference creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last updated timestamp"
+        }
+      },
+      "required": ["userId", "selectedVoiceId", "autoSpeakResponses", "voiceIdentityConsent", "createdAt", "updatedAt"]
+    },
+    "ThemeColorPreference": {
+      "title": "ThemeColorPreference",
+      "description": "Per-user permanent global button color customization preference",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth user ID"
+        },
+        "sendButtonColor": {
+          "type": "string",
+          "enum": ["blue", "green", "purple", "white", "black", "pink"],
+          "description": "Selected color for Send Button"
+        },
+        "plusButtonColor": {
+          "type": "string",
+          "enum": ["blue", "green", "purple", "white", "black", "pink"],
+          "description": "Selected color for Plus Button"
+        },
+        "googleSignInButtonColor": {
+          "type": "string",
+          "enum": ["blue", "green", "purple", "white", "black", "pink"],
+          "description": "Selected color for Google Sign-In Button"
+        },
+        "signOutButtonColor": {
+          "type": "string",
+          "enum": ["blue", "green", "purple", "white", "black", "pink"],
+          "description": "Selected color for Sign-Out Button"
+        },
+        "playAudioButtonColor": {
+          "type": "string",
+          "enum": ["blue", "green", "purple", "white", "black", "pink"],
+          "description": "Selected color for Play Audio Button"
+        },
+        "mainActionButtonsColor": {
+          "type": "string",
+          "enum": ["blue", "green", "purple", "white", "black", "pink"],
+          "description": "Selected color for Main Action Buttons"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Preference creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last updated timestamp"
+        }
+      },
+      "required": [
+        "userId",
+        "sendButtonColor",
+        "plusButtonColor",
+        "googleSignInButtonColor",
+        "signOutButtonColor",
+        "playAudioButtonColor",
+        "mainActionButtonsColor",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
     "Conversation": {
       "title": "Conversation",
       "description": "Chat session metadata",
@@ -84,7 +188,7 @@
         },
         "messageType": {
           "type": "string",
-          "enum": ["text", "image_generation", "photo_understanding"],
+          "enum": ["text", "image_generation", "photo_understanding", "video_understanding", "audio_understanding", "music_generation"],
           "description": "Type of message"
         },
         "imageUrl": {
@@ -116,6 +220,14 @@
     "/users/{userId}": {
       "schema": "UserProfile",
       "description": "User profile collection"
+    },
+    "/users/{userId}/preferences/voice": {
+      "schema": "VoicePreference",
+      "description": "Isolated per-user AI voice preference document"
+    },
+    "/users/{userId}/preferences/theme": {
+      "schema": "ThemeColorPreference",
+      "description": "Isolated per-user button color customization preference document"
     },
     "/users/{userId}/conversations/{conversationId}": {
       "schema": "Conversation",

@@ -1,8 +1,6 @@
 package com.example.ui.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +25,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Login
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -47,20 +46,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.example.R
+import com.example.model.AiVoiceOption
+import com.example.model.ButtonColorChoice
+import com.example.model.ButtonColorTarget
 import com.example.model.Conversation
-import com.example.ui.theme.BorderLight
+import com.example.model.ThemeColorPreference
+import com.example.model.UserProfile
+import com.example.ui.theme.NeonBlue
 import com.example.ui.theme.NeonCyan
 import com.example.ui.theme.NeonPink
-import com.example.ui.theme.TextPrimary
-import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.NeonPurple
+import com.example.ui.theme.NeonTheme
 import com.google.firebase.auth.FirebaseUser
 
 @Composable
@@ -68,11 +71,15 @@ fun HistoryDrawerContent(
     conversations: List<Conversation>,
     activeConversation: Conversation?,
     currentUser: FirebaseUser?,
+    userProfile: UserProfile? = null,
     isGuest: Boolean,
+    selectedVoice: AiVoiceOption,
+    themeColorPreference: ThemeColorPreference = ThemeColorPreference.DEFAULT,
     onSelectConversation: (Conversation) -> Unit,
     onNewChat: () -> Unit,
     onRenameConversation: (conversationId: String, newTitle: String) -> Unit,
     onDeleteConversation: (conversationId: String) -> Unit,
+    onOpenVoiceSettings: () -> Unit,
     onSignInWithGoogle: () -> Unit,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier
@@ -80,12 +87,13 @@ fun HistoryDrawerContent(
     var renamingConversation by remember { mutableStateOf<Conversation?>(null) }
     var renameText by remember { mutableStateOf("") }
     var deletingConversation by remember { mutableStateOf<Conversation?>(null) }
+    val palette = NeonTheme.palette
 
     ModalDrawerSheet(
         modifier = modifier
             .fillMaxHeight()
             .width(310.dp),
-        drawerContainerColor = MaterialTheme.colorScheme.surface
+        drawerContainerColor = palette.surface
     ) {
         Column(
             modifier = Modifier
@@ -103,21 +111,21 @@ fun HistoryDrawerContent(
                     modifier = Modifier
                         .size(36.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFFFFF1F4))
-                        .border(1.dp, Color(0xFFFFCCD6), CircleShape),
+                        .background(Brush.linearGradient(listOf(NeonBlue, NeonPurple))),
                     contentAlignment = Alignment.Center
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_neon_chat_logo),
-                        contentDescription = "Logo",
-                        modifier = Modifier.size(26.dp)
+                    Icon(
+                        imageVector = Icons.Default.ChatBubbleOutline,
+                        contentDescription = "Conversations",
+                        tint = Color.White,
+                        modifier = Modifier.size(18.dp)
                     )
                 }
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = "Conversations",
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = TextPrimary
+                    color = palette.textPrimary
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 IconButton(
@@ -132,7 +140,7 @@ fun HistoryDrawerContent(
                 }
             }
 
-            Divider(color = BorderLight)
+            Divider(color = palette.border)
             Spacer(modifier = Modifier.height(12.dp))
 
             // Conversation list
@@ -146,7 +154,7 @@ fun HistoryDrawerContent(
                     Text(
                         text = "No previous chats yet.\nStart a conversation!",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary,
+                        color = palette.textSecondary,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                 }
@@ -173,7 +181,7 @@ fun HistoryDrawerContent(
                                 Icon(
                                     imageVector = Icons.Default.ChatBubbleOutline,
                                     contentDescription = "Chat",
-                                    tint = if (isSelected) NeonPink else TextSecondary,
+                                    tint = if (isSelected) NeonPink else palette.textSecondary,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
@@ -183,7 +191,7 @@ fun HistoryDrawerContent(
                                         style = MaterialTheme.typography.bodyMedium.copy(
                                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
                                         ),
-                                        color = if (isSelected) NeonPink else TextPrimary,
+                                        color = if (isSelected) NeonPink else palette.textPrimary,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -191,7 +199,7 @@ fun HistoryDrawerContent(
                                         Text(
                                             text = "${conv.messageCount} messages",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = TextSecondary
+                                            color = palette.textSecondary
                                         )
                                     }
                                 }
@@ -207,7 +215,7 @@ fun HistoryDrawerContent(
                                     Icon(
                                         imageVector = Icons.Default.Edit,
                                         contentDescription = "Rename",
-                                        tint = TextSecondary,
+                                        tint = palette.textSecondary,
                                         modifier = Modifier.size(14.dp)
                                     )
                                 }
@@ -220,7 +228,7 @@ fun HistoryDrawerContent(
                                     Icon(
                                         imageVector = Icons.Default.Delete,
                                         contentDescription = "Delete",
-                                        tint = TextSecondary,
+                                        tint = palette.textSecondary,
                                         modifier = Modifier.size(14.dp)
                                     )
                                 }
@@ -230,65 +238,124 @@ fun HistoryDrawerContent(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
-            Divider(color = BorderLight)
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            // Account & Session Footer
-            if (currentUser != null && !isGuest) {
+            // AI Voice Settings Quick Entry
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = palette.tintedAccentSurface,
+                border = androidx.compose.foundation.BorderStroke(1.dp, NeonPurple.copy(alpha = 0.28f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onOpenVoiceSettings() }
+                    .testTag("drawer_voice_settings_button")
+            ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
                 ) {
-                    if (currentUser.photoUrl != null) {
-                        AsyncImage(
-                            model = currentUser.photoUrl,
-                            contentDescription = "User",
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(CircleShape)
-                        )
-                    } else {
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceVariant),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Person,
-                                contentDescription = "User",
-                                tint = TextSecondary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
+                    Icon(
+                        imageVector = Icons.Default.RecordVoiceOver,
+                        contentDescription = "AI Voice Settings",
+                        tint = NeonPurple,
+                        modifier = Modifier.size(18.dp)
+                    )
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = currentUser.displayName ?: "Google User",
-                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                            color = TextPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            text = "AI Voice Settings",
+                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = palette.textPrimary
                         )
                         Text(
-                            text = "Cloud Synced",
+                            text = selectedVoice.displayName,
                             style = MaterialTheme.typography.labelSmall,
-                            color = NeonCyan
+                            color = NeonPurple
                         )
                     }
-                    IconButton(
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+            Divider(color = palette.border)
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Account & Session Footer
+            val signInBtnColor = themeColorPreference.colorFor(ButtonColorTarget.GOOGLE_SIGN_IN_BUTTON)
+            val signOutBtnColor = themeColorPreference.colorFor(ButtonColorTarget.SIGN_OUT_BUTTON)
+
+            if (currentUser != null && !isGuest) {
+                val resolvedPhoto = userProfile?.photoUrl?.takeIf { it.isNotBlank() } ?: currentUser.photoUrl?.toString()
+                val resolvedName = userProfile?.displayName?.takeIf { it.isNotBlank() } ?: currentUser.displayName ?: "Google User"
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        if (!resolvedPhoto.isNullOrBlank()) {
+                            AsyncImage(
+                                model = resolvedPhoto,
+                                contentDescription = "User",
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(CircleShape)
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Person,
+                                    contentDescription = "User",
+                                    tint = palette.textSecondary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = resolvedName,
+                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                                color = palette.textPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "Cloud Synced",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = NeonCyan
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Button(
                         onClick = onSignOut,
-                        modifier = Modifier.size(32.dp)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = signOutBtnColor.containerColor,
+                            contentColor = signOutBtnColor.contentColor
+                        ),
+                        border = if (signOutBtnColor == ButtonColorChoice.WHITE) {
+                            androidx.compose.foundation.BorderStroke(1.dp, signOutBtnColor.borderColor)
+                        } else {
+                            null
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("drawer_signout_button")
                     ) {
                         Icon(
                             imageVector = Icons.Default.Logout,
                             contentDescription = "Sign Out",
-                            tint = TextSecondary,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(16.dp)
                         )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(text = "Sign Out")
                     }
                 }
             } else {
@@ -296,20 +363,25 @@ fun HistoryDrawerContent(
                     Text(
                         text = "Guest Session",
                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                        color = TextPrimary
+                        color = palette.textPrimary
                     )
                     Text(
                         text = "Sign in with Google to sync across devices",
                         style = MaterialTheme.typography.labelSmall,
-                        color = TextSecondary
+                        color = palette.textSecondary
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Button(
                         onClick = onSignInWithGoogle,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = NeonCyan,
-                            contentColor = Color.White
+                            containerColor = signInBtnColor.containerColor,
+                            contentColor = signInBtnColor.contentColor
                         ),
+                        border = if (signInBtnColor == ButtonColorChoice.WHITE) {
+                            androidx.compose.foundation.BorderStroke(1.dp, signInBtnColor.borderColor)
+                        } else {
+                            null
+                        },
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -332,7 +404,8 @@ fun HistoryDrawerContent(
     renamingConversation?.let { conv ->
         AlertDialog(
             onDismissRequest = { renamingConversation = null },
-            title = { Text("Rename Conversation") },
+            containerColor = palette.surface,
+            title = { Text("Rename Conversation", color = palette.textPrimary) },
             text = {
                 OutlinedTextField(
                     value = renameText,
@@ -367,8 +440,14 @@ fun HistoryDrawerContent(
     deletingConversation?.let { conv ->
         AlertDialog(
             onDismissRequest = { deletingConversation = null },
-            title = { Text("Delete Conversation") },
-            text = { Text("Are you sure you want to delete \"${conv.title}\"? This cannot be undone.") },
+            containerColor = palette.surface,
+            title = { Text("Delete Conversation", color = palette.textPrimary) },
+            text = {
+                Text(
+                    "Are you sure you want to delete \"${conv.title}\"? This cannot be undone.",
+                    color = palette.textSecondary
+                )
+            },
             confirmButton = {
                 Button(
                     onClick = {

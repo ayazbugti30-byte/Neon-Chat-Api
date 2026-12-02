@@ -55,6 +55,9 @@ data class ChatMessage(
         const val TYPE_TEXT = "text"
         const val TYPE_IMAGE_GEN = "image_generation"
         const val TYPE_PHOTO_QA = "photo_understanding"
+        const val TYPE_VIDEO_QA = "video_understanding"
+        const val TYPE_AUDIO_QA = "audio_understanding"
+        const val TYPE_MUSIC_GEN = "music_generation"
     }
 
     val isUser: Boolean get() = sender == SENDER_USER
@@ -65,12 +68,27 @@ data class GroundingSource(
     val url: String
 )
 
+enum class AttachmentType {
+    IMAGE,
+    VIDEO,
+    AUDIO
+}
+
 data class PendingAttachment(
     val uri: Uri,
-    val bitmap: Bitmap,
+    val type: AttachmentType = AttachmentType.IMAGE,
+    val bitmap: Bitmap? = null,
+    val mediaBytes: ByteArray? = null,
     val mimeType: String,
     val fileName: String,
     val sizeBytes: Long
+)
+
+data class GeneratedMusicTrack(
+    val fileUri: String,
+    val fileName: String,
+    val mimeType: String,
+    val prompt: String
 )
 
 enum class ComposerMode {
