@@ -176,6 +176,23 @@ service cloud.firestore {
         allow delete: if isOwner(userId);
       }
 
+      // Isolated per-user General, Codex, and Voice App Settings
+      match /preferences/settings {
+        allow get: if isOwner(userId);
+        allow list: if false;
+
+        allow create: if isOwner(userId) &&
+                         incoming().userId == userId &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+        allow update: if isOwner(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+        allow delete: if isOwner(userId);
+      }
+
       // Conversations subcollection
       match /conversations/{conversationId} {
         allow get, list: if isOwner(userId);

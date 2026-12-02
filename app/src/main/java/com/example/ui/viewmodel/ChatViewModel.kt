@@ -15,8 +15,10 @@ import com.example.auth.AuthState
 import com.example.config.CreatorIdentityConfig
 import com.example.data.ChatRepository
 import com.example.data.ColorPreferencesStore
+import com.example.data.UserSettingsStore
 import com.example.data.VoicePreferencesStore
 import com.example.model.AiVoiceOption
+import com.example.model.UserSettingsState
 import com.example.model.AppThemeMode
 import com.example.model.AttachmentType
 import com.example.model.ButtonColorChoice
@@ -91,7 +93,9 @@ data class ChatUiState(
     val themeColorPreference: ThemeColorPreference = ThemeColorPreference.DEFAULT,
     val themeSaveNotice: String? = null,
     // Incremented when user triggers Swipe Up to Start New Chat so screen transition replays smoothly
-    val newChatTransitionNonce: Int = 0
+    val newChatTransitionNonce: Int = 0,
+    val userSettings: UserSettingsState = UserSettingsState(),
+    val isSettingsHubOpen: Boolean = false
 )
 
 class ChatViewModel(application: Application) : AndroidViewModel(application) {
@@ -100,6 +104,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = ChatRepository(application)
     private val voicePreferencesStore = VoicePreferencesStore(application)
     private val colorPreferencesStore = ColorPreferencesStore(application)
+    private val userSettingsStore = UserSettingsStore(application)
     private val aiService = GeminiAiService(application)
     private val musicService = MusicGenerationService(application)
     private val voiceInputManager = VoiceInputManager(application)
@@ -161,6 +166,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                         restoreUserProfile(user)
                         restoreVoicePreferenceForUser(user.uid)
                         restoreThemeAndLanguageForUser(user.uid)
+                        restoreUserSettingsForUser(user.uid)
                         loadConversations(user.uid)
                     }
                     is AuthState.Guest -> {
@@ -174,6 +180,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                         )
                         restoreVoicePreferenceForUser(null)
                         restoreThemeAndLanguageForUser(null)
+                        restoreUserSettingsForUser(null)
                         loadConversations(null)
                     }
                     is AuthState.Error -> {
@@ -238,6 +245,13 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun restoreUserSettingsForUser(userId: String?) {
+        viewModelScope.launch {
+            val settings = userSettingsStore.getSettings(userId)
+            _uiState.value = _uiState.value.copy(userSettings = settings)
+        }
+    }
+
     private fun restoreVoicePreferenceForUser(userId: String?) {
         viewModelScope.launch {
             val cached = voicePreferencesStore.getPreference(userId)
@@ -287,6 +301,19 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 }
             }
+        }
+    }
+
+    fun setSettingsHubOpen(isOpen: Boolean) {
+        _uiState.value = _uiState.value.copy(isSettingsHubOpen = isOpen)
+    }
+
+    fun updateUserSettings(newState: UserSettingsState) {
+        val userId = _uiState.value.currentUser?.uid
+        val clean = newState.copy(userId = userId ?: "guest")
+        _uiState.value = _uiState.value.copy(userSettings = clean)
+        viewModelScope.launch {
+            userSettingsStore.saveSettings(userId, clean)
         }
     }
 

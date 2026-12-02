@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material.icons.filled.WorkspacePremium
@@ -59,6 +60,7 @@ fun ChatTopBar(
     userProfile: UserProfile? = null,
     isGuest: Boolean,
     onOpenDrawer: () -> Unit,
+    onOpenSettingsHub: () -> Unit,
     onVipClick: () -> Unit,
     onAccountClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -76,7 +78,7 @@ fun ChatTopBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            // Left: Circular Hamburger Menu + Neon Chat Title & Subtitle
+            // Left: Circular Hamburger Menu + Three-Dot Settings Menu + Neon Chat Title & Subtitle
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.weight(1f)
@@ -86,7 +88,7 @@ fun ChatTopBar(
                     color = palette.surfaceElevated,
                     shadowElevation = 4.dp,
                     border = androidx.compose.foundation.BorderStroke(1.dp, palette.border),
-                    modifier = Modifier.size(44.dp)
+                    modifier = Modifier.size(42.dp)
                 ) {
                     IconButton(
                         onClick = onOpenDrawer,
@@ -96,12 +98,35 @@ fun ChatTopBar(
                             imageVector = Icons.Default.Menu,
                             contentDescription = "Open Chat History",
                             tint = palette.hamburgerTint,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+
+                // Clearly visible Three-Dot Menu button on the LEFT side
+                Surface(
+                    shape = CircleShape,
+                    color = palette.surfaceElevated,
+                    shadowElevation = 4.dp,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, palette.border),
+                    modifier = Modifier.size(42.dp)
+                ) {
+                    IconButton(
+                        onClick = onOpenSettingsHub,
+                        modifier = Modifier.testTag("left_three_dot_menu_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = "Open Settings Menu",
+                            tint = palette.hamburgerTint,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(10.dp))
 
                 Column(
                     modifier = Modifier

@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
+import com.example.ui.components.AppThemeToggleCard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -1034,96 +1035,6 @@ fun ProfileSettingsScreen(
     }
 }
 
-@Composable
-private fun AppThemeToggleCard(
-    mode: AppThemeMode,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val palette = NeonTheme.palette
-    val previewBg = when (mode) {
-        AppThemeMode.LIGHT -> Color(0xFFF1F5FD)
-        AppThemeMode.WHITE -> Color(0xFFFFFFFF)
-        AppThemeMode.BLACK -> Color(0xFF090B10)
-    }
-    val previewIconColor = when (mode) {
-        AppThemeMode.LIGHT -> NeonBlue
-        AppThemeMode.WHITE -> Color(0xFF09090B)
-        AppThemeMode.BLACK -> Color(0xFFF8FAFC)
-    }
-    val previewIcon = when (mode) {
-        AppThemeMode.LIGHT -> Icons.Default.LightMode
-        AppThemeMode.WHITE -> Icons.Default.Brightness7
-        AppThemeMode.BLACK -> Icons.Default.DarkMode
-    }
-
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = if (isSelected) palette.selectedCardBg else palette.surfaceVariant,
-        border = BorderStroke(
-            width = if (isSelected) 2.dp else 1.dp,
-            color = if (isSelected) NeonBlue else palette.border
-        ),
-        shadowElevation = if (isSelected) 3.dp else 0.dp,
-        modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp)
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(CircleShape)
-                    .background(previewBg)
-                    .border(
-                        width = 1.5.dp,
-                        color = if (mode == AppThemeMode.BLACK) Color(0xFF334155) else Color(0xFFCBD5E1),
-                        shape = CircleShape
-                    )
-            ) {
-                Icon(
-                    imageVector = previewIcon,
-                    contentDescription = mode.displayName,
-                    tint = previewIconColor,
-                    modifier = Modifier.size(19.dp)
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = mode.displayName,
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                ),
-                color = palette.textPrimary,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (isSelected) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Check,
-                        contentDescription = "Selected",
-                        tint = NeonBlue,
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Spacer(modifier = Modifier.width(3.dp))
-                    Text(
-                        text = "Active",
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = NeonBlue
-                    )
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun SettingsSectionCard(

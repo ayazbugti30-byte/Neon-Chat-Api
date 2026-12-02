@@ -742,4 +742,76 @@ class ChatRepository(private val context: Context) {
             Result.failure(e)
         }
     }
+
+    // --- PER-USER APP GENERAL, CODEX & VOICE SETTINGS (CLOUD FIRESTORE) ---
+
+    suspend fun loadAppSettings(userId: String): Result<com.example.model.AppGeneralSettings?> {
+        if (userId.isBlank()) return Result.success(null)
+        return try {
+            val snapshot = firestore.collection("users")
+                .document(userId)
+                .collection("preferences")
+                .document("settings")
+                .get()
+                .await()
+
+            if (!snapshot.exists()) {
+                Result.success(null)
+            } else {
+                val settings = snapshot.toObject(com.example.model.AppGeneralSettings::class.java, ServerTimestampBehavior.ESTIMATE)
+                Result.success(settings?.copy(userId = userId))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to load app settings from Firestore", e)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun saveAppSettings(userId: String, settings: com.example.model.AppGeneralSettings): Result<Unit> {
+        if (userId.isBlank()) {
+            return Result.failure(IllegalStateException("Authenticated userId required for Firestore settings preference."))
+        }
+        val clean = settings.copy(userId = userId)
+        return try {
+            val docRef = firestore.collection("users")
+                .document(userId)
+                .collection("preferences")
+                .document("settings")
+
+            val payload = hashMapOf<String, Any?>(
+                "userId" to userId,
+                "voiceModel" to clean.voiceModel,
+                "selectedVoiceId" to clean.selectedVoiceId,
+                "voiceLanguageTag" to clean.voiceLanguageTag,
+                "backgroundConversationsEnabled" to clean.backgroundConversationsEnabled,
+                "codexThreadsOptionId" to clean.codexThreadsOptionId,
+                "codexFollowUpBehaviorId" to clean.codexFollowUpBehaviorId,
+                "appLanguageTag" to clean.appLanguageTag,
+                "referencePhotoUris" to clean.referencePhotoUris,
+                "visualAnswersEnabled" to clean.visualAnswersEnabled,
+                "homepageSuggestionsEnabled" to clean.homepageSuggestionsEnabled,
+                "webSearchEnabled" to clean.webSearchEnabled,
+                "higherIntelligenceEnabled" to clean.higherIntelligenceEnabled,
+                "librarySearchEnabled" to clean.librarySearchEnabled,
+                "updatedAt" to FieldValue.serverTimestamp()
+            ).filterValues { it != null }
+
+            val existing = docRef.get().await()
+            if (existing.exists()) {
+                docRef.update(payload).await()
+            } else {
+                val mutablePayload = payload.toMutableMap()
+                mutablePayload["createdAt"] = FieldValue.serverTimestamp()
+                docRef.set(mutablePayload).await()
+            }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to save app settings to Firestore", e)
+            Result.failure(e)
+        }
+    }
 }

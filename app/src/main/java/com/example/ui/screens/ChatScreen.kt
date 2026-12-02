@@ -320,6 +320,9 @@ fun ChatScreen(
                         onOpenDrawer = {
                             viewModel.setHistoryDrawerOpen(true)
                         },
+                        onOpenSettingsHub = {
+                            viewModel.setSettingsHubOpen(true)
+                        },
                         onVipClick = {
                             showVipDialog = true
                         },
@@ -897,6 +900,25 @@ fun ChatScreen(
             onGenerateMusic = { prompt -> viewModel.generateMusic(prompt) },
             onShareToChat = { track -> viewModel.shareMusicToChat(track) },
             onSaveTrack = { track -> viewModel.saveMusicTrack(track) }
+        )
+    }
+
+    // Main Settings Hub (Voice, General, Codex, Connections, Appearance, Chat Settings)
+    if (uiState.isSettingsHubOpen) {
+        MainSettingsHubScreen(
+            userSettings = uiState.userSettings,
+            appThemeMode = uiState.appThemeMode,
+            selectedVoice = uiState.selectedVoice,
+            autoSpeakResponses = uiState.autoSpeakResponses,
+            selectedLanguage = uiState.selectedSpeechLanguage,
+            themeColorPreference = uiState.themeColorPreference,
+            onBack = { viewModel.setSettingsHubOpen(false) },
+            onUpdateUserSettings = { viewModel.updateUserSettings(it) },
+            onSelectAppTheme = { viewModel.setAppThemeMode(it) },
+            onSelectVoice = { viewModel.saveVoicePreference(it) },
+            onSelectLanguage = { viewModel.setSpeechLanguage(it) },
+            onSelectButtonColor = { target, choice -> viewModel.updateButtonColor(target, choice) },
+            onResetColors = { viewModel.resetButtonColorsToDefault() }
         )
     }
 }
