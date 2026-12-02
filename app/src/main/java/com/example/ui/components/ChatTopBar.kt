@@ -103,29 +103,6 @@ fun ChatTopBar(
                     }
                 }
 
-                Spacer(modifier = Modifier.width(8.dp))
-
-                // Clearly visible Three-Dot Menu button on the LEFT side
-                Surface(
-                    shape = CircleShape,
-                    color = palette.surfaceElevated,
-                    shadowElevation = 4.dp,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, palette.border),
-                    modifier = Modifier.size(42.dp)
-                ) {
-                    IconButton(
-                        onClick = onOpenSettingsHub,
-                        modifier = Modifier.testTag("left_three_dot_menu_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.MoreVert,
-                            contentDescription = "Open Settings Menu",
-                            tint = palette.hamburgerTint,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-
                 Spacer(modifier = Modifier.width(10.dp))
 
                 Column(

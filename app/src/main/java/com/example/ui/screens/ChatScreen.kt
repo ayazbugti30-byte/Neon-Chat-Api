@@ -255,6 +255,10 @@ fun ChatScreen(
                     scope.launch { drawerState.close() }
                     viewModel.openVoiceSettings()
                 },
+                onOpenSettingsHub = {
+                    scope.launch { drawerState.close() }
+                    viewModel.setSettingsHubOpen(true)
+                },
                 onSignInWithGoogle = {
                     viewModel.signInWithGoogle()
                 },
@@ -375,14 +379,6 @@ fun ChatScreen(
                             },
                             resetTrigger = uiState.newChatTransitionNonce,
                             applyNavBarsPadding = false
-                        )
-
-                        SwipeUpNewChatDock(
-                            onSwipeUpTriggered = {
-                                isPlusMenuOpen = false
-                                viewModel.startFreshNewChat()
-                                showNewChatBanner = true
-                            }
                         )
                     }
                 },

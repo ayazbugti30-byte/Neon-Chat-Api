@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Login
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.RecordVoiceOver
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -80,6 +81,7 @@ fun HistoryDrawerContent(
     onRenameConversation: (conversationId: String, newTitle: String) -> Unit,
     onDeleteConversation: (conversationId: String) -> Unit,
     onOpenVoiceSettings: () -> Unit,
+    onOpenSettingsHub: () -> Unit,
     onSignInWithGoogle: () -> Unit,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier
@@ -271,6 +273,44 @@ fun HistoryDrawerContent(
                             text = selectedVoice.displayName,
                             style = MaterialTheme.typography.labelSmall,
                             color = NeonPurple
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // App Settings Hub (Voice, General, Codex, Connections, Appearance, Chat Settings)
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = palette.surfaceVariant,
+                border = androidx.compose.foundation.BorderStroke(1.dp, palette.border),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onOpenSettingsHub() }
+                    .testTag("drawer_settings_hub_button")
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Settings,
+                        contentDescription = "App Settings",
+                        tint = NeonBlue,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Settings & Preferences",
+                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = palette.textPrimary
+                        )
+                        Text(
+                            text = "Voice, General, Codex, Appearance...",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.textSecondary
                         )
                     }
                 }
